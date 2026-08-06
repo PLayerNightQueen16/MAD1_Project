@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Staff Dashboard - TrekManager{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2>Staff Guide Dashboard</h2>
+    <p class="text-muted">Manage your assigned trekking expeditions and coordinate with participants.</p>
+</div>
+
+<div class="card p-3 shadow-sm mb-4">
+    <h4 class="mb-3 text-success">Assigned Expeditions</h4>
+    {% if treks %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Trek ID</th>
+                        <th>Trek Name</th>
+                        <th>Location</th>
+                        <th>Difficulty</th>
+                        <th>Duration</th>
+                        <th>Available Slots</th>
+                        <th>Registered Trekkers</th>
+                        <th>Status</th>
+                        <th>Dates</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trek in treks %}
+                        <tr>
+                            <td>{{ trek.id }}</td>
+                            <td class="fw-bold">{{ trek.name }}</td>
+                            <td>{{ trek.location }}</td>
+                            <td>
+                                {% if trek.difficulty == 'Easy' %}
+                                    <span class="badge bg-success">Easy</span>
+                                {% elif trek.difficulty == 'Moderate' %}
+                                    <span class="badge bg-warning text-dark">Moderate</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Hard</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ trek.duration }} Days</td>
+                            <td>{{ trek.available_slots }}</td>
+                            <td>
+                                {% set active_bookings = trek.bookings | selectattr("status", "equalto", "Booked") | list %}
+                                <span class="badge bg-primary">{{ active_bookings | length }} Active</span>
+                            </td>
+                            <td>
+                                {% if trek.status == 'Open' %}
+                                    <span class="badge bg-success">Open</span>
+                                {% elif trek.status == 'Closed' %}
+                                    <span class="badge bg-secondary">Closed</span>
+                                {% else %}
+                                    <span class="badge bg-info text-dark">Completed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small class="d-block text-nowrap">Start: {{ trek.start_date }}</small>
+                                <small class="d-block text-nowrap">End: {{ trek.end_date }}</small>
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ url_for('staff_trek_users', trek_id=trek.id) }}" class="btn btn-sm btn-outline-primary me-1">Trekkers</a>
+                                <a href="{{ url_for('staff_edit_trek', trek_id=trek.id) }}" class="btn btn-sm btn-success">Update</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-center text-muted my-4">You have no treks assigned by the administrator yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

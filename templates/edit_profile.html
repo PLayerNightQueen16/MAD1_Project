@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - TrekManager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="card p-4 shadow-sm">
+            <h3 class="card-title text-success mb-4 text-center">Edit Trekker Profile</h3>
+            <form action="{{ url_for('user_profile') }}" method="POST">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" value="{{ current_user.username }}" disabled>
+                    <div class="form-text text-muted">Usernames cannot be changed.</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="name" class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ current_user.name }}" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="contact" class="form-label">Contact Details</label>
+                    <input type="text" class="form-control" id="contact" name="contact" value="{{ current_user.contact }}" required>
+                    <div class="form-text text-muted">Please provide a valid email or phone number.</div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{{ url_for('user_dashboard') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    <button type="submit" class="btn btn-success px-4">Save Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

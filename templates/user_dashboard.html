@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}Trekker Dashboard - TrekManager{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2>Trekker Dashboard</h2>
+    <p class="text-muted">Browse available excursions, filter by difficulty, and manage your registrations.</p>
+</div>
+
+<!-- Search & Filters -->
+<div class="card p-3 mb-4 shadow-sm">
+    <form action="{{ url_for('user_dashboard') }}" method="GET" class="row g-3">
+        <div class="col-md-6 col-sm-12">
+            <label for="location" class="form-label">Search Location</label>
+            <input type="text" class="form-control" id="location" name="location" placeholder="e.g. Himalayas, Alps..." value="{{ search_location or '' }}">
+        </div>
+        <div class="col-md-4 col-sm-8">
+            <label for="difficulty" class="form-label">Difficulty Level</label>
+            <select class="form-select" id="difficulty" name="difficulty">
+                <option value="">-- All Difficulties --</option>
+                <option value="Easy" {% if filter_difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                <option value="Moderate" {% if filter_difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+                <option value="Hard" {% if filter_difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+            </select>
+        </div>
+        <div class="col-md-2 col-sm-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-success w-100">Apply Filters</button>
+        </div>
+    </form>
+</div>
+
+<!-- Section 1: Available Treks -->
+<div class="card p-3 mb-4 shadow-sm">
+    <h4 class="mb-3 text-success">Available Trekking Trips</h4>
+    {% if treks %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Trek Name</th>
+                        <th>Location</th>
+                        <th>Difficulty</th>
+                        <th>Duration</th>
+                        <th>Available Slots</th>
+                        <th>Dates</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trek in treks %}
+                        <tr>
+                            <td class="fw-bold">{{ trek.name }}</td>
+                            <td>{{ trek.location }}</td>
+                            <td>
+                                {% if trek.difficulty == 'Easy' %}
+                                    <span class="badge bg-success">Easy</span>
+                                {% elif trek.difficulty == 'Moderate' %}
+                                    <span class="badge bg-warning text-dark">Moderate</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Hard</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ trek.duration }} Days</td>
+                            <td>{{ trek.available_slots }}</td>
+                            <td>
+                                <small class="d-block text-nowrap">Start: {{ trek.start_date }}</small>
+                                <small class="d-block text-nowrap">End: {{ trek.end_date }}</small>
+                            </td>
+                            <td class="text-end">
+                                {% if trek.available_slots > 0 %}
+                                    <form action="{{ url_for('book_trek', trek_id=trek.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success px-3">Book Trip</button>
+                                    </form>
+                                {% else %}
+                                    <span class="badge bg-danger px-3 py-2">Sold Out</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-center text-muted my-3">No open treks found matching your criteria.</p>
+    {% endif %}
+</div>
+
+<!-- Section 2: Active / Upcoming Bookings -->
+<div class="card p-3 mb-4 shadow-sm">
+    <h4 class="mb-3 text-primary">Current / Upcoming Registrations</h4>
+    {% set active_bookings = bookings | selectattr("status", "equalto", "Booked") | list %}
+    {% if active_bookings %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Trek Name</th>
+                        <th>Location</th>
+                        <th>Travel Dates</th>
+                        <th>Trek Status</th>
+                        <th class="text-end">Cancel Registration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in active_bookings %}
+                        <tr>
+                            <td>{{ booking.id }}</td>
+                            <td class="fw-bold text-success">{{ booking.trek.name }}</td>
+                            <td>{{ booking.trek.location }}</td>
+                            <td>{{ booking.trek.start_date }} to {{ booking.trek.end_date }}</td>
+                            <td>
+                                {% if booking.trek.status == 'Open' %}
+                                    <span class="badge bg-success">Open</span>
+                                {% elif booking.trek.status == 'Closed' %}
+                                    <span class="badge bg-secondary">Closed</span>
+                                {% else %}
+                                    <span class="badge bg-info text-dark">Completed</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if booking.trek.status == 'Open' %}
+                                    <form action="{{ url_for('cancel_booking', booking_id=booking.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this booking? This will free up your slot.');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel Booking</button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted">Cannot cancel (Trip {{ booking.trek.status }})</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-center text-muted my-3">You have no active registrations.</p>
+    {% endif %}
+</div>
+
+<!-- Section 3: Trekking History -->
+<div class="card p-3 shadow-sm">
+    <h4 class="mb-3 text-secondary">Trekking History</h4>
+    {% set past_bookings = bookings | selectattr("status", "ne", "Booked") | list %}
+    {% if past_bookings %}
+        <div class="table-responsive">
+            <table class="table align-middle text-muted">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Trek Name</th>
+                        <th>Location</th>
+                        <th>Dates</th>
+                        <th>Booking Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in past_bookings %}
+                        <tr>
+                            <td>{{ booking.id }}</td>
+                            <td>{{ booking.trek.name }}</td>
+                            <td>{{ booking.trek.location }}</td>
+                            <td>{{ booking.trek.start_date }} to {{ booking.trek.end_date }}</td>
+                            <td>
+                                {% if booking.status == 'Cancelled' %}
+                                    <span class="badge bg-outline-danger text-danger border border-danger">Cancelled</span>
+                                {% else %}
+                                    <span class="badge bg-outline-success text-success border border-success">Completed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-center text-muted my-3">No historical booking records.</p>
+    {% endif %}
+</div>
+{% endblock %}

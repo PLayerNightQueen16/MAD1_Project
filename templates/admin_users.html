@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users - TrekManager{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2>Manage Users (Trekkers)</h2>
+    <p class="text-muted">Review registered participants and update their account access permissions.</p>
+</div>
+
+<!-- Section 1: Active Users -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-dark border-bottom border-secondary text-success fw-bold">
+        Active Users / Trekkers
+    </div>
+    <div class="card-body p-0">
+        {% set active_users = users_list | selectattr("blacklisted", "equalto", false) | list %}
+        {% if active_users %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">ID</th>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Contact Details</th>
+                            <th>Bookings</th>
+                            <th class="text-end pe-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in active_users %}
+                            <tr>
+                                <td class="ps-3">{{ user.id }}</td>
+                                <td class="fw-bold">{{ user.username }}</td>
+                                <td>{{ user.name }}</td>
+                                <td>{{ user.contact }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ user.bookings | length }} Booking(s)</span>
+                                </td>
+                                <td class="text-end pe-3">
+                                    <form action="{{ url_for('toggle_blacklist_user', user_id=user.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Blacklist</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-center text-muted my-3">No active users registered.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Section 2: Blacklisted Users -->
+<div class="card shadow-sm">
+    <div class="card-header bg-dark border-bottom border-secondary text-danger fw-bold">
+        Blacklisted Users / Trekkers
+    </div>
+    <div class="card-body p-0">
+        {% set blacklisted_users = users_list | selectattr("blacklisted", "equalto", true) | list %}
+        {% if blacklisted_users %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">ID</th>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Contact Details</th>
+                            <th class="text-end pe-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in blacklisted_users %}
+                            <tr>
+                                <td class="ps-3">{{ user.id }}</td>
+                                <td class="fw-bold text-decoration-line-through text-danger">{{ user.username }}</td>
+                                <td>{{ user.name }}</td>
+                                <td>{{ user.contact }}</td>
+                                <td class="text-end pe-3">
+                                    <form action="{{ url_for('toggle_blacklist_user', user_id=user.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Unblacklist</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-center text-muted my-3">No users blacklisted.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

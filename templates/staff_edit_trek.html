@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Update Trek Status - TrekManager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card p-4 shadow-sm">
+            <h3 class="card-title text-success mb-4 text-center">Update Trek Expedition</h3>
+            
+            <div class="mb-4 bg-dark p-3 rounded border border-secondary">
+                <h5 class="text-success">{{ trek.name }}</h5>
+                <p class="mb-1"><strong>Location:</strong> {{ trek.location }}</p>
+                <p class="mb-1"><strong>Difficulty:</strong> {{ trek.difficulty }}</p>
+                <p class="mb-0"><strong>Duration:</strong> {{ trek.duration }} Days</p>
+            </div>
+
+            <form action="{{ url_for('staff_edit_trek', trek_id=trek.id) }}" method="POST">
+                <div class="mb-3">
+                    <label for="available_slots" class="form-label">Available Slots</label>
+                    <input type="number" class="form-control" id="available_slots" name="available_slots" min="0" value="{{ trek.available_slots }}" required>
+                    <div class="form-text text-muted">Update the slots as necessary for safety or registration changes.</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="status" class="form-label">Trek Status</label>
+                    <select class="form-select" id="status" name="status" required>
+                        <option value="Open" {% if trek.status == 'Open' %}selected{% endif %}>Open</option>
+                        <option value="Closed" {% if trek.status == 'Closed' %}selected{% endif %}>Closed</option>
+                        <option value="Completed" {% if trek.status == 'Completed' %}selected{% endif %}>Completed</option>
+                    </select>
+                    <div class="form-text text-muted">Setting the status to "Completed" represents the end of the expedition.</div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{{ url_for('staff_dashboard') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    <button type="submit" class="btn btn-success px-4">Update Trek</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

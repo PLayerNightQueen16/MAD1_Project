@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Trek Staff - TrekManager{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2>Manage Trek Staff</h2>
+    <p class="text-muted">Review registration requests and manage trekking guide authorization.</p>
+</div>
+
+<!-- Section 1: Pending Approvals -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-dark border-bottom border-secondary text-warning fw-bold">
+        Pending Staff Approvals
+    </div>
+    <div class="card-body p-0">
+        {% set pending_staff = staff_list | selectattr("approved", "equalto", false) | selectattr("blacklisted", "equalto", false) | list %}
+        {% if pending_staff %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">ID</th>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Contact Details</th>
+                            <th class="text-end pe-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for staff in pending_staff %}
+                            <tr>
+                                <td class="ps-3">{{ staff.id }}</td>
+                                <td class="fw-bold">{{ staff.username }}</td>
+                                <td>{{ staff.name }}</td>
+                                <td>{{ staff.contact }}</td>
+                                <td class="text-end pe-3">
+                                    <form action="{{ url_for('approve_staff', staff_id=staff.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success me-1">Approve</button>
+                                    </form>
+                                    <form action="{{ url_for('toggle_blacklist_staff', staff_id=staff.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Blacklist</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-center text-muted my-3">No pending registration approvals.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Section 2: Approved Staff -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-dark border-bottom border-secondary text-success fw-bold">
+        Active/Approved Trek Staff
+    </div>
+    <div class="card-body p-0">
+        {% set approved_staff = staff_list | selectattr("approved", "equalto", true) | selectattr("blacklisted", "equalto", false) | list %}
+        {% if approved_staff %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">ID</th>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Contact Details</th>
+                            <th>Assigned Treks</th>
+                            <th class="text-end pe-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for staff in approved_staff %}
+                            <tr>
+                                <td class="ps-3">{{ staff.id }}</td>
+                                <td class="fw-bold">{{ staff.username }}</td>
+                                <td>{{ staff.name }}</td>
+                                <td>{{ staff.contact }}</td>
+                                <td>
+                                    {% if staff.assigned_treks %}
+                                        <span class="badge bg-secondary">{{ staff.assigned_treks|length }} Trek(s)</span>
+                                    {% else %}
+                                        <span class="text-muted">None</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-3">
+                                    <form action="{{ url_for('toggle_blacklist_staff', staff_id=staff.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Blacklist</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-center text-muted my-3">No active trek staff registered.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Section 3: Blacklisted Staff -->
+<div class="card shadow-sm">
+    <div class="card-header bg-dark border-bottom border-secondary text-danger fw-bold">
+        Blacklisted Trek Staff
+    </div>
+    <div class="card-body p-0">
+        {% set blacklisted_staff = staff_list | selectattr("blacklisted", "equalto", true) | list %}
+        {% if blacklisted_staff %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">ID</th>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Contact Details</th>
+                            <th class="text-end pe-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for staff in blacklisted_staff %}
+                            <tr>
+                                <td class="ps-3">{{ staff.id }}</td>
+                                <td class="fw-bold text-decoration-line-through text-danger">{{ staff.username }}</td>
+                                <td>{{ staff.name }}</td>
+                                <td>{{ staff.contact }}</td>
+                                <td class="text-end pe-3">
+                                    <form action="{{ url_for('toggle_blacklist_staff', staff_id=staff.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Unblacklist</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-center text-muted my-3">No staff blacklisted.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

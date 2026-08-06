@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}All Bookings - TrekManager{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2>All Booking Registrations</h2>
+    <p class="text-muted">Review the complete log of bookings and registrations across the application.</p>
+</div>
+
+<div class="card p-3 shadow-sm">
+    {% if bookings %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>User (Trekker)</th>
+                        <th>Trek Name</th>
+                        <th>Difficulty</th>
+                        <th>Booking Date</th>
+                        <th>Trek Status</th>
+                        <th>Booking Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.id }}</td>
+                            <td>
+                                <strong class="d-block">{{ booking.user.name }}</strong>
+                                <small class="text-muted">ID: {{ booking.user.id }} | @{{ booking.user.username }}</small>
+                            </td>
+                            <td>
+                                <strong class="d-block">{{ booking.trek.name }}</strong>
+                                <small class="text-muted">ID: {{ booking.trek.id }} | Location: {{ booking.trek.location }}</small>
+                            </td>
+                            <td>
+                                {% if booking.trek.difficulty == 'Easy' %}
+                                    <span class="badge bg-success">Easy</span>
+                                {% elif booking.trek.difficulty == 'Moderate' %}
+                                    <span class="badge bg-warning text-dark">Moderate</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Hard</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ booking.booking_date }}</td>
+                            <td>
+                                {% if booking.trek.status == 'Open' %}
+                                    <span class="badge bg-success">Open</span>
+                                {% elif booking.trek.status == 'Closed' %}
+                                    <span class="badge bg-secondary">Closed</span>
+                                {% else %}
+                                    <span class="badge bg-info text-dark">Completed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if booking.status == 'Booked' %}
+                                    <span class="badge bg-primary">Booked</span>
+                                {% elif booking.status == 'Cancelled' %}
+                                    <span class="badge bg-outline-danger text-danger border border-danger">Cancelled</span>
+                                {% else %}
+                                    <span class="badge bg-success">Completed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-center text-muted my-4">No bookings found in the system.</p>
+    {% endif %}
+</div>
+{% endblock %}

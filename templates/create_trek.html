@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Trek - TrekManager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4 shadow-sm">
+            <h3 class="card-title text-success mb-4 text-center">Create New Trek</h3>
+            <form action="{{ url_for('create_trek') }}" method="POST">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Trek Name</label>
+                    <input type="text" class="form-control" id="name" name="name" placeholder="e.g. Valley of Flowers Exploration" required>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="location" class="form-label">Location / Route</label>
+                        <input type="text" class="form-control" id="location" name="location" placeholder="e.g. Uttarakhand, India" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="difficulty" class="form-label">Difficulty</label>
+                        <select class="form-select" id="difficulty" name="difficulty" required>
+                            <option value="Easy">Easy</option>
+                            <option value="Moderate">Moderate</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="duration" class="form-label">Duration (in Days)</label>
+                        <input type="number" class="form-control" id="duration" name="duration" min="1" placeholder="e.g. 5" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="available_slots" class="form-label">Available Slots</label>
+                        <input type="number" class="form-control" id="available_slots" name="available_slots" min="1" placeholder="e.g. 15" required>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="start_date" class="form-label">Start Date</label>
+                        <input type="date" class="form-control" id="start_date" name="start_date" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="end_date" class="form-label">End Date</label>
+                        <input type="date" class="form-control" id="end_date" name="end_date" required>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="staff_id" class="form-label">Assign Guide / Staff</label>
+                        <select class="form-select" id="staff_id" name="staff_id">
+                            <option value="">-- Unassigned --</option>
+                            {% for staff in approved_staff %}
+                                <option value="{{ staff.id }}">{{ staff.name }} (@{{ staff.username }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="status" class="form-label">Initial Status</label>
+                        <select class="form-select" id="status" name="status" required>
+                            <option value="Open" selected>Open</option>
+                            <option value="Closed">Closed</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{{ url_for('admin_treks') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    <button type="submit" class="btn btn-success px-4">Create Trek</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
